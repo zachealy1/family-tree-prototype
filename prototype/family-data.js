@@ -391,7 +391,7 @@ const archiveData = (() => {
     },
     {
       id: 'household', title: 'A household in Dublin', type: 'Household return', date: '1926',
-      person: 'patrick-keane', image: 'assets/household-return.jpg',
+      person: 'patrick-keane', alsoLinked: ['alice-byrne'], image: 'assets/household-return.jpg',
       imageAlt: 'A household return with a printed heading and handwritten entries',
       crop: '50% 41%', description: 'A return for the Dublin home of Patrick Keane and Alice Byrne, two years before the birth of their daughter Mary.',
       excerpt: ['PATRICK KEANE', 'Typesetter', 'Keane and Byrne household', 'Dublin, 1926'],
@@ -405,7 +405,7 @@ const archiveData = (() => {
     },
   ].map(record => {
     const { branch, place } = byId.get(record.person);
-    return { ...record, branch: branch.id, place };
+    return { ...record, branch: branch.id, place, personIds: [record.person, ...(record.alsoLinked || [])] };
   });
 
   const chapters = [
@@ -443,15 +443,94 @@ const archiveData = (() => {
     },
   ];
 
+  // Occupation alone doesn't establish a workplace. These towns are named in
+  // the illustrated stories or their records. Keep undated work out of the timeline.
+  for (const [id, place, label] of [
+    ['alfred-mercer', 'Swansea', 'Swansea dockyard'],
+    ['patrick-keane', 'Dublin', 'Dublin'],
+    ['alice-byrne', 'Dublin', 'Dublin'],
+    ['james-vale', 'Liverpool', 'Liverpool station'],
+    ['sidney-rowe', 'Bath', 'Workshop in Bath'],
+  ]) {
+    byId.get(id).workplace = { place, label };
+  }
+
+  // Short details from the chapters, including relatives who appear in the
+  // story but aren't subjects of the artefact itself.
+  const storyNotes = {
+    portrait: {
+      'arthur-alder': 'Arthur kept a photograph of six people on a Bath doorstep with the proofs he brought home from the print shop.',
+      'peter-alder': 'Peter took his father’s photograph to the bindery and slipped it inside a family album.',
+      'julian-alder': 'Julian designs books. When he took an old family print out of an album to scan it, he found its outline in the paper.',
+    },
+    workshop: {
+      'alfred-mercer': 'Alfred was already a shipwright at the age of 23. His name appears on the Swansea dockyard roll for 1917.',
+      'beatrice-lane': 'Beatrice grew up in Swansea with Alfred Mercer. They moved to Sydney in 1959.',
+      'owen-mercer': 'Owen worked as a mechanic. He could hear when a bearing was starting to wear by listening to the pitch of a motor.',
+      'alice-mercer': 'Every Thursday, Alice cleared the front room for a row of little chairs and taught music until dark.',
+    },
+    household: {
+      'patrick-keane': 'Patrick set type in Dublin. He read his proofs at the same table where Alice Byrne cut dress patterns.',
+      'alice-byrne': 'Alice made dresses in Dublin. She shared her cutting table with Patrick Keane, who used it to read proofs.',
+      'mary-keane': 'Mary remembered her father bringing home scraps of paper with backwards letters printed in black ink.',
+      'james-vale': 'James was a stationmaster in Liverpool. His son Robert grew up beside the station.',
+      'robert-vale': 'Robert grew up beside the Liverpool station where his father worked. He and Mary kept a bag packed for trips to Dublin.',
+    },
+    cabinet: {
+      'sidney-rowe': 'Sidney made furniture in Bath. His 1932 ledger lists two oak drawers and a separate charge for their brass handles.',
+      'lydia-rowe': 'Lydia kept her nursing badges in a small oak box with the same narrow joints her father used in his drawers.',
+      'robin-bennett': 'Robin passed an oak box that had belonged to his mother, Lydia, on to his daughter Eliza.',
+      'eliza-bennett': 'Eliza received an oak box from her father, Robin. It now holds a photograph from Julian’s family.',
+    },
+  };
+
+  const reference = generations[0][0];
+  function relationshipToReference(person) {
+    if (person === reference) return '';
+    // The first row is a sibling pair. Every other row is a direct ancestral generation.
+    if (person.generation === 1) return 'Sibling';
+    if (person.generation === 2) return 'Parent';
+    if (person.generation === 3) return 'Grandparent';
+    if (person.generation === 4) return 'Great-grandparent';
+    return `${person.generation - 3}× great-grandparent`;
+  }
+
+  function biography(person) {
+    const first = person.name.split(' ')[0];
+    const job = person.occupation.toLowerCase();
+    const article = /^[aeiou]/.test(job) ? 'an' : 'a';
+    const work = person.died ? 'worked as' : 'is';
+    const intro = `${first} was born in ${person.place} in ${person.born} and ${work} ${article} ${job}.`;
+    const moves = person.events.filter(event => event.type === 'Moved');
+    if (moves.length) {
+      const last = moves.at(-1);
+      const verb = person.events.some(event => event.year < last.year && event.place === last.place) ? 'returned' : 'moved';
+      return `${intro} In ${last.year}, ${first} ${verb} to ${last.place}.`;
+    }
+    const child = person.children[0];
+    if (child?.occupation === person.occupation) {
+      return `${intro} Their child ${child.name} followed the same trade.`;
+    }
+    return intro;
+  }
+
+  for (const person of people) {
+    person.relationship = relationshipToReference(person);
+    person.records = records.filter(record => record.personIds.includes(person.id));
+    person.chapter = chapters.find(chapter => storyNotes[chapter.record]?.[person.id]);
+    person.biography = person.chapter ? storyNotes[person.chapter.record][person.id] : biography(person);
+  }
+
   const places = regions.flatMap(region => {
     const residents = new Set();
     const towns = region.towns.map(([name, area, coordinates, offset = [0, 0]]) => {
       const links = people.flatMap(person => {
         const events = person.events.filter(event => event.place === name);
-        if (!events.length) return [];
+        const workplace = person.workplace?.place === name ? person.workplace : null;
+        if (!events.length && !workplace) return [];
         residents.add(person);
-        return [{ person, events }];
-      }).sort((a, b) => a.events[0].year - b.events[0].year);
+        return [{ person, events, workplace }];
+      }).sort((a, b) => (a.events[0]?.year ?? Infinity) - (b.events[0]?.year ?? Infinity));
       return { id: name, name, region: area, coordinates, offset, links,
         records: records.filter(record => record.place === name) };
     });
@@ -460,5 +539,5 @@ const archiveData = (() => {
     return towns;
   });
 
-  return { people, generations, branches, byId, regions, places, records, chapters };
+  return { people, generations, branches, byId, regions, places, records, chapters, reference };
 })();

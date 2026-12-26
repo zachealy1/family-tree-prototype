@@ -11,7 +11,7 @@
     stories: { label: 'Summary', icon: 'book' },
   };
   const state = {
-    route: 'tree', branch: '', range: 0, layout: 'fan', selectedPerson: null,
+    route: 'tree', branch: '', range: 0, layout: 'fan', selectedPerson: null, profileTab: 'overview',
     timelineMode: 'stories', archiveLayout: 'gallery',
     place: null, placePerson: '', mapCamera: worldView(),
   };
@@ -79,12 +79,16 @@
     return `<img src="${record.image}" alt="${descriptive ? record.imageAlt : ''}" draggable="false">`;
   }
 
-  function drawerContents({ titleId, title, metadata, closeAction, closeLabel, body }) {
+  function drawerContents({ titleId, title, metadata, closeAction, closeLabel, body, tabs }) {
+    const panel = tabs
+      ? `role="tabpanel" id="profile-panel" aria-labelledby="profile-tab-${state.profileTab}"`
+      : `role="region" aria-labelledby="${titleId}"`;
     return `<header class="detail-drawer-header">
       <div><h2 id="${titleId}" tabindex="-1">${title}</h2><p class="detail-drawer-meta">${metadata}</p></div>
       <button class="icon-button detail-drawer-close" data-action="${closeAction}" aria-label="${closeLabel}">${icon('close')}</button>
     </header>
-    <div class="detail-drawer-body" tabindex="0" role="region" aria-labelledby="${titleId}">${body}</div>`;
+    ${tabs ? profileTabs(tabs) : ''}
+    <div class="detail-drawer-body" tabindex="0" ${panel}>${body}</div>`;
   }
 
   function drawerLayout(stage) {
@@ -171,34 +175,80 @@
       </section>`;
   }
 
+  function profileTabs(tabs) {
+    return `<div class="profile-tabs" role="tablist" aria-label="Profile views">${Object.entries(tabs).map(([id, label]) => {
+      const selected = state.profileTab === id;
+      return `<button role="tab" id="profile-tab-${id}" aria-selected="${selected}" aria-controls="profile-panel"
+        tabindex="${selected ? 0 : -1}" data-action="profile-tab" data-id="${id}">${label}</button>`;
+    }).join('')}</div>`;
+  }
+
   function treeAside() {
     const person = byId.get(state.selectedPerson);
     if (!person) return '';
-    const { branch, parents, children, partner } = person;
-    const siblings = parents.length ? parents[0].children.filter(child => child !== person) : [];
-    const artefacts = records.filter(record => record.person === person.id);
+    const { branch } = person;
+    const views = { overview: profileOverview, family: profileFamily, sources: profileSources };
     return drawerContents({
       titleId: 'profile-title', title: person.name,
-      metadata: `${dot(branch)} ${branch.name} branch · Generation ${person.generation}`,
+      metadata: `${dot(branch)} ${branch.name} branch · Gen ${person.generation} · ${lifeYears(person)}`,
       closeAction: 'close-person', closeLabel: 'Close profile',
-      body: `<button class="profile-branch-action" data-action="branch" data-id="${branch.id}">${icon('tree')} ${state.branch ? 'Show all branches' : `Show ${branch.name} branch`}</button>
-        <dl class="profile-facts">
-          ${person.events.map(event => `<div><dt>${event.type}</dt><dd>${event.year} · ${event.place}</dd></div>`).join('')}
-          <div><dt>Occupation</dt><dd>${person.occupation}</dd></div>
-        </dl>
-        <div class="profile-content">
-          ${artefacts.length ? `<h3>Artefacts</h3>${artefacts.map(recordLink).join('')}` : ''}
-          ${partner ? `<h3>Partner</h3>${personRow(partner)}` : ''}
-          ${parents.length ? `<h3>Parents</h3>${parents.map(personRow).join('')}` : ''}
-          ${children.length ? `<h3>${children.length === 1 ? 'Child' : 'Children'}</h3>${children.map(personRow).join('')}` : ''}
-          ${siblings.length ? `<h3>Sibling</h3>${siblings.map(personRow).join('')}` : ''}
-        </div>`,
+      tabs: { overview: 'Overview', family: 'Family', sources: 'Sources' },
+      body: `<div class="profile-content">${views[state.profileTab](person)}</div>`,
     });
   }
 
+  function profilePlace({ place, label = place }) {
+    return `<button class="profile-place" data-action="profile-place" data-id="${place}"
+      aria-label="View ${label} on the map">${icon('map')}<span>${label}</span></button>`;
+  }
+
+  function profileOverview(person) {
+    const { biography, occupation, workplace } = person;
+    // A year of birth and death gives two possible ages.
+    const years = person.died - person.born;
+    const age = person.died ? ` · Aged ${years - 1}–${years}` : '';
+    return `<p class="profile-biography">${biography}</p>
+      <dl class="profile-facts">
+        ${person.events.map(event => `<div><dt>${event.type}</dt><dd>${event.year}${event.type === 'Died' ? age : ''}${profilePlace(event)}</dd></div>`).join('')}
+        <div><dt>Occupation</dt><dd>${occupation}</dd></div>
+        ${workplace ? `<div><dt>Worked in</dt><dd>${profilePlace(workplace)}</dd></div>` : ''}
+      </dl>`;
+  }
+
+  function profileFamily(person) {
+    const { branch, parents, children, partner, relationship } = person;
+    const siblings = parents.length ? parents[0].children.filter(child => child !== person) : [];
+    const group = (label, relatives) => relatives.length ? `<h3>${label}</h3>${relatives.map(personRow).join('')}` : '';
+    return `<div class="family-connections">
+      ${relationship ? `<p class="profile-relation"><span>Relationship to ${archiveData.reference.name}</span>${relationship}</p>` : ''}
+      ${partner ? group('Partner', [partner]) : ''}
+      ${group('Parents', parents)}
+      ${group(children.length === 1 ? 'Child' : 'Children', children)}
+      ${group(siblings.length === 1 ? 'Sibling' : 'Siblings', siblings)}
+      <button class="profile-branch-action" data-action="branch" data-id="${branch.id}">${icon('tree')} ${state.branch ? 'Show all branches' : `Show ${branch.name} branch`}</button>
+    </div>`;
+  }
+
+  function profileSources(person) {
+    const { records, chapter } = person;
+    return `<div class="profile-sources">
+      <article>
+        <div class="source-heading"><h3>Artefacts</h3><button data-action="all-artefacts">View all ${icon('chevron')}</button></div>
+        ${records.length ? records.map(recordLink).join('') : `<p>No artefacts are linked directly to ${person.name}.</p>`}
+      </article>
+      ${chapter ? `<article><h3>Family story</h3>
+        <button class="record-link" data-action="profile-chapter" data-id="${chapter.record}">
+          ${icon('book')}<span><strong>${chapter.title}</strong><small>Read in Summary</small></span>${icon('chevron')}
+        </button></article>` : ''}
+      <article><h3>Family records</h3>
+        <p>This profile uses the fictional ${person.branch.name} family records. Dates are recorded by year.${person.died ? ' The place of death follows the last recorded home.' : ''}</p>
+      </article>
+    </div>`;
+  }
+
   function recordLink(record) {
-    return `<button class="record-link" data-action="record" data-id="${record.id}">
-      ${icon('archive')}<span><strong>${record.title}</strong><small>${record.type} · ${record.date}</small></span>${icon('chevron')}
+    return `<button class="record-link" data-action="record" data-id="${record.id}" aria-controls="record-drawer">
+      ${archiveImage(record)}<span><strong>${record.title}</strong><small>${record.type} · ${record.date}</small></span>${icon('chevron')}
     </button>`;
   }
 
@@ -279,8 +329,11 @@
 
   function placeEvents(place) {
     return place.links.filter(({ person }) => !state.placePerson || person.id === state.placePerson)
-      .map(({ person, events }) => personLink(person, events.map(({ type, year }) =>
-        `${type === 'Moved' ? 'Moved here' : type} ${year}`).join(' · '))).join('');
+      .map(({ person, events, workplace }) => {
+        const lines = events.map(({ type, year }) => `${type === 'Moved' ? 'Moved here' : type} ${year}`);
+        if (workplace) lines.push(`Workplace · ${workplace.label}`);
+        return personLink(person, lines.join(' · '));
+      }).join('');
   }
 
   function visibleArtefacts() {
@@ -357,12 +410,18 @@
     placesMap.moveTo(camera, { previousFrame, onFinish });
   }
 
-  function openPlace(id) {
-    closeRecord();
+  function openPlace(id, personId = '') {
     const place = places.find(item => item.id === id);
+    if (!place) return;
+    closeRecord();
     state.place = place.id;
-    state.placePerson = '';
-    animateMap({ coordinates: place.coordinates.slice(), zoom: Math.max(14, state.mapCamera.zoom) });
+    state.placePerson = personId;
+    const camera = { coordinates: place.coordinates.slice(), zoom: Math.max(14, state.mapCamera.zoom) };
+    if (state.route === 'places') animateMap(camera);
+    else {
+      state.mapCamera = camera;
+      navigate('places');
+    }
     document.getElementById('place-title').focus({ preventScroll: true });
   }
 
@@ -411,7 +470,9 @@
   }
 
   function showRecord(id, frame, trigger) {
-    const plates = artefactPlates(state.route === 'archive' ? visibleArtefacts() : records);
+    const collection = state.route === 'tree' ? byId.get(state.selectedPerson).records
+      : state.route === 'archive' ? visibleArtefacts() : records;
+    const plates = artefactPlates(collection);
     const index = plates.findIndex(plate => plate.record.id === id && plate.detail === (frame === 'detail'));
     if (index < 0) return;
     reader = { plates, index, trigger };
@@ -450,7 +511,7 @@
     const { plates, index } = reader;
     const plate = plates[index];
     const { record, detail } = plate;
-    const person = byId.get(record.person);
+    const linkedPeople = record.personIds.map(id => byId.get(id));
     const body = `<figure class="record-preview">
         ${recordImage(plate)}
         <figcaption><span>${detail ? 'Illustrative image · Detail crop' : 'Illustrative image'}</span>
@@ -460,7 +521,7 @@
       <dl class="profile-facts"><div><dt>Date</dt><dd>${record.date}</dd></div><div><dt>Place</dt><dd>${record.place}</dd></div></dl>
       <p class="profile-intro">${record.description}</p>
       ${record.excerpt ? `<details class="record-entry"><summary>Read entry ${icon('down')}</summary><ul>${record.excerpt.map(line => `<li>${line}</li>`).join('')}</ul></details>` : ''}
-      <h3>Linked person</h3>${personRow(person)}
+      <h3>${linkedPeople.length === 1 ? 'Linked person' : 'Linked people'}</h3>${linkedPeople.map(personRow).join('')}
       <p class="record-disclaimer">Fictional artefact</p>
       ${plates.length > 1 ? `<div class="record-toolbar" aria-label="Browse artefact images" role="group">
         <button class="icon-button record-control record-prev" data-action="record-prev" aria-label="Previous image" ${index === 0 ? 'disabled' : ''}>${icon('chevron')}</button>
@@ -548,6 +609,7 @@
       state.range = ranges.findIndex((range, index) => index && inRange(person, range));
     }
     state.selectedPerson = id;
+    state.profileTab = 'overview';
     if (state.route !== 'tree' || changeBranch || changeRange) navigate('tree');
     else renderAside();
     document.getElementById('profile-title').focus({ preventScroll: true });
@@ -557,6 +619,7 @@
     const drawer = document.getElementById('tree-aside');
     drawer.innerHTML = treeAside();
     drawer.hidden = !state.selectedPerson;
+    drawer.scrollTop = 0;
     treeChart.select(byId.get(state.selectedPerson));
   }
 
@@ -622,7 +685,26 @@
       window.scrollTo(0, 0);
       document.querySelector(`[data-action="timeline-mode"][data-id="${id}"]`).focus({ preventScroll: true });
     },
-    place: openPlace,
+    place: id => openPlace(id),
+    'profile-place': id => openPlace(id, state.selectedPerson),
+    'profile-tab': id => {
+      state.profileTab = id;
+      renderAside();
+      document.getElementById(`profile-tab-${id}`).focus();
+    },
+    'all-artefacts': () => {
+      state.branch = '';
+      navigate('archive');
+      document.querySelector('.archive-view [data-action="record"]')?.focus({ preventScroll: true });
+    },
+    'profile-chapter': id => {
+      navigate('stories');
+      const chapter = document.getElementById(`chapter-${id}`);
+      chapter.tabIndex = -1;
+      chapter.focus({ preventScroll: true });
+      chapter.scrollIntoView({ block: 'start' });
+      highlightChapter();
+    },
     'map-cluster': openMapRegion,
     'close-place': closePlace,
     'map-zoom-in': () => placesMap.changeZoom(1.65),
@@ -683,6 +765,17 @@
     }
   });
   document.addEventListener('keydown', event => {
+    if (event.target.dataset?.action === 'profile-tab') {
+      const tabs = [...event.target.parentElement.children];
+      const index = tabs.indexOf(event.target);
+      const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
+        Home: 0, End: tabs.length - 1 }[event.key];
+      if (next !== undefined) {
+        event.preventDefault();
+        tabs[next].click();
+        return;
+      }
+    }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !recordZoomDialog.open) {
       event.preventDefault();
       showSearch();

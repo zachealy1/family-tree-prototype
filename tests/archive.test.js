@@ -116,3 +116,48 @@ test('every story and image links to a profile in the same archive', () => {
     assert.ok(existsSync(join(__dirname, '..', 'prototype', record.image)));
   }
 });
+
+test('every profile describes a life and its relationship to Mira Alder', () => {
+  assert.equal(archiveData.reference.name, 'Mira Alder');
+  assert.equal(archiveData.reference.relationship, '');
+  assert.equal(byId.get('kit-alder').relationship, 'Sibling');
+  assert.equal(byId.get('eliza-bennett').relationship, 'Parent');
+  assert.equal(byId.get('simon-alder').relationship, 'Grandparent');
+  assert.equal(byId.get('ruth-linden').relationship, 'Great-grandparent');
+  assert.equal(generations.at(-1)[0].relationship, '17× great-grandparent');
+  for (const person of people) {
+    assert.ok(person.biography, person.name);
+    assert.doesNotMatch(person.biography, /undefined|null|NaN/);
+    if (person !== archiveData.reference) assert.ok(person.relationship, person.name);
+    if (person.chapter) assert.ok(chapters.includes(person.chapter));
+  }
+});
+
+test('artefact links are reciprocal and distinguish story mentions from direct links', () => {
+  for (const record of records) {
+    assert.ok(record.personIds.includes(record.person));
+    for (const id of record.personIds) assert.ok(byId.get(id).records.includes(record));
+  }
+  for (const person of people) {
+    for (const record of person.records) assert.ok(record.personIds.includes(person.id));
+  }
+  const household = records.find(record => record.id === 'household');
+  for (const id of ['patrick-keane', 'alice-byrne']) assert.ok(byId.get(id).records.includes(household));
+  const mary = byId.get('mary-keane');
+  assert.equal(mary.chapter.record, 'household');
+  assert.equal(mary.records.length, 0);
+});
+
+test('workplace links open the correct person at a mapped town without inventing dated events', () => {
+  const locations = people.filter(person => person.workplace);
+  assert.equal(locations.length, 5);
+  assert.equal(byId.get('alfred-mercer').workplace.place, 'Swansea');
+  assert.equal(byId.get('sidney-rowe').workplace.place, 'Bath');
+  assert.equal(byId.get('mira-alder').workplace, undefined);
+  for (const person of locations) {
+    const place = places.find(place => place.id === person.workplace.place);
+    const link = place.links.find(item => item.person === person);
+    assert.equal(link.workplace, person.workplace);
+    assert.ok(link.events.every(event => person.events.includes(event)));
+  }
+});

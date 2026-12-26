@@ -17,7 +17,10 @@ The archive runs entirely in the browser. It needs no build step or external ser
 - Switch between **Semicircle** and **Tree view**. The youngest generation is at the centre of the fan and the bottom of the tree.
 - Choose **All 20 generations** to see the available five-generation ranges. Select a branch to narrow the view. Select the same branch again to clear it.
 - Zoom in to reveal names and dates. Use the zoom controls, pinch or hold Ctrl while scrolling. Drag to pan and use **Fit** to frame the current selection.
-- Open **Search** or press ⌘K or Ctrl+K. Try `Gen 20`, `Roland Mercer`, `Bath` or `1429`. Select a profile to explore its relatives.
+- Open **Search** or press ⌘K or Ctrl+K. Try `Gen 20`, `Roland Mercer`, `Bath` or `1429`. Select a profile to open the same drawer in either layout.
+- **Overview** summarises each life and links births, moves, deaths and documented workplaces to the person’s entries in **Places**. Year-only dates give a range for age at death.
+- **Family** shows the relationship to Mira Alder. Select a relative to open their profile or use the branch button to filter the tree.
+- **Sources** opens any linked artefacts and stories. Try Alfred Mercer for the dockyard roll, or Patrick Keane and Alice Byrne for their shared household return. Choose **View all** to browse the whole gallery.
 - In **Places**, use the map or **All 22 places** to explore six regions. A marker counts distinct people, so someone who moved can appear in more than one region. Try Toronto to see the Linden family arrive in 1927 and Ruth’s birth a year later.
 - **Artefacts**, **Timeline** and **Summary** use the same profiles. In Timeline, **All events** adds 386 births, 64 moves and 378 deaths to the four illustrated stories.
 

@@ -342,8 +342,32 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 .person-row > .icon, .record-link > .icon:last-child { color: #818978; }
 .branch-dot { display: inline-block; width: 8px; height: 8px; background: var(--dot); border-radius: 50%; flex: 0 0 auto; }
 
-.profile-branch-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 7px 10px; border-radius: 99px; background: #333f31; color: #f7f8ef; font-size: 11px; font-weight: 620; }
+#tree-aside .detail-drawer-header { padding-block: 16px 10px; border-bottom: 0; }
+#tree-aside .detail-drawer-meta { margin-top: 7px; }
+.profile-branch-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 14px; padding: 9px 10px; border-radius: 99px; background: #333f31; color: #f7f8ef; font-size: 12px; font-weight: 620; }
 .profile-branch-action:hover { background: #455343; }
+.profile-tabs { flex: none; display: flex; gap: 3px; padding: 3px; margin: 0 17px; background: #eff0e7; border-radius: 10px; }
+.profile-tabs button { flex: 1; padding: 7px 3px; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 620; }
+.profile-tabs button:hover { color: var(--green); background: #f7f8f1; }
+.profile-tabs button[aria-selected='true'] { background: var(--surface); color: var(--green); box-shadow: 0 1px 3px #292e1b20; }
+.profile-content { overflow-wrap: anywhere; }
+.profile-biography { font-size: 14px; line-height: 1.55; color: #3d4438; }
+.profile-content .profile-facts div { grid-template-columns: 80px 1fr; font-size: 13px; padding: 9px 0; line-height: 1.45; }
+.profile-content .profile-facts div:last-child { padding-bottom: 0; }
+.profile-content .profile-facts dd { font-weight: 550; }
+.profile-place { display: flex; gap: 4px; align-items: start; min-height: 24px; text-align: left; font-weight: 500; }
+.profile-place .icon { align-self: start; margin-top: 2px; }
+.profile-place, .profile-content a { color: #425e42; text-decoration: underline; text-decoration-color: #b1c0ab; text-underline-offset: 3px; }
+.profile-place:hover, .profile-content a:hover { color: #203820; text-decoration-color: currentColor; }
+.profile-place:not(:first-child) { margin-top: 4px; }
+.profile-relation { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.profile-relation span { display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 450; }
+.profile-sources article + article { padding-top: 12px; border-top: 1px solid var(--line); margin-top: 12px; }
+.profile-sources p { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 4px; }
+.profile-content .profile-sources h3 { margin: 0; font-size: 14px; }
+.source-heading { display: flex; justify-content: space-between; align-items: center; }
+.source-heading button { display: flex; align-items: center; min-height: 26px; color: var(--green); font-size: 12px; font-weight: 600; }
+.source-heading button:hover { text-decoration: underline; }
 .profile-intro, .empty-message { color: var(--muted); font-size: 13px; line-height: 1.6; }
 .profile-facts { margin-top: 12px; }
 .profile-facts div { display: grid; grid-template-columns: 75px 1fr; gap: 5px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; }
@@ -352,6 +376,7 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 .profile-content h3, .record-drawer h3 { margin: 12px 0 6px; font-size: 13px; }
 .record-link > .icon:first-child { margin-left: 3px; color: var(--green); }
 
+.record-link img { flex: none; width: 52px; height: 42px; object-fit: contain; }
 .timeline-view { --scroll-paper: #f9f8f1; min-height: 100dvh; background: var(--scroll-paper); }
 .summary-sheet::before,
 :is(.timeline-view, .summary-sheet)::after {
@@ -598,6 +623,9 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
     width: auto;
     max-height: min(50dvh, calc(100dvh - var(--mobile-drawer-bottom) - 105px));
   }
+  #tree-aside .detail-drawer-header { padding-block: 10px 8px; }
+  #tree-aside h2 { font-size: 26px; }
+  #tree-aside .detail-drawer-meta { margin-top: 4px; }
   .tree-scene .detail-drawer { max-height: min(43dvh, calc(100dvh - var(--mobile-drawer-bottom) - 110px)); }
   .record-preview .record-image { height: clamp(106px, 23dvh, 154px); }
   .places-scene .place-card, body[data-view="places"] .record-drawer {
@@ -614,6 +642,12 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
   .archive-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .artefact-tile { --paper-height: clamp(100px, 17vh, 149px); }
   .archive-count { text-align: right; margin: 15px 0 0; position: static; }
+}
+
+@media (max-height: 510px) {
+  #tree-aside { overflow-y: auto; overscroll-behavior: contain; }
+  #tree-aside .detail-drawer-body { flex: none; overflow: visible; }
+  #tree-aside .profile-tabs { position: sticky; top: 0; z-index: 1; }
 }
 
 @media (max-height: 510px) and (min-width: 500px) {
@@ -640,7 +674,6 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
     overflow-y: auto;
     max-height: calc(100dvh - 167px);
   }
-  .tree-scene .detail-drawer-body { flex: none; overflow: visible; }
   .tree-scene .profile-left { left: 12px; right: auto; }
   .detail-drawer-header { padding-block: 6px; }
   .detail-drawer-header h2 { font-size: 26px; }

@@ -20,7 +20,7 @@ The archive runs entirely in the browser. It needs no build step or external ser
 - Open **Search** or press ⌘K or Ctrl+K. Try `Gen 20`, `Roland Mercer`, `Bath` or `1429`. Select a profile to open the same drawer in either layout.
 - **Overview** summarises each life and links births, moves, deaths and documented workplaces to the person’s entries in **Places**. Year-only dates give a range for age at death.
 - **Family** shows the relationship to Mira Alder. Select a relative to open their profile or use the branch button to filter the tree.
-- **Sources** opens any linked artefacts and stories. Try Alfred Mercer for the dockyard roll, or Patrick Keane and Alice Byrne for their shared household return. Choose **View all** to browse the whole gallery.
+- **Sources** shows linked artefacts and stories. Selecting an artefact opens it in **Artefacts**. Close the details to continue browsing the gallery or list. Select **Tree** to return to the profile. Try Alfred Mercer for the dockyard roll, or Patrick Keane and Alice Byrne for their shared household return. Choose **View all** to browse the whole gallery.
 - In **Places**, use the map or **All 22 places** to explore six regions. A marker counts distinct people, so someone who moved can appear in more than one region. Try Toronto to see the Linden family arrive in 1927 and Ruth’s birth a year later.
 - **Artefacts**, **Timeline** and **Summary** use the same profiles. In Timeline, **All events** adds 386 births, 64 moves and 378 deaths to the four illustrated stories.
 

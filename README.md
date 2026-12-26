@@ -26,6 +26,12 @@ The archive runs entirely in the browser. It needs no build step or external ser
 
 The [family data](prototype/family-data.js) contains the complete fictional dataset. Every generation after the first lists parent pairs and the children they connect to in the preceding generation.
 
+## Profile portraits
+
+In either tree layout, select the circular portrait above the name to open the full photograph. Press **Escape** to return to the profile. Anyone without a working photo shows first and last initials on a background in their branch colour.
+
+To add a portrait, put the file in `prototype/assets/portraits/` and append its path after the occupation in `prototype/family-data.js`, for example `['alder', 'Edith Snow', 1901, 1983, 'Wells', 'Seamstress', 'assets/portraits/edith-snow.jpg']`. The people in the existing group photograph are unidentified, so it remains an artefact only.
+
 ## Tests
 
 Run `node --test` with a recent Node.js installation to check family connections, dates, both layouts, filters, linked records and gestures.

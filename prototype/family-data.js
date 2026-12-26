@@ -15,10 +15,10 @@ const archiveData = (() => {
     const row = [];
     for (const [childNames, ...members] of households) {
       const children = childNames.map(name => byName.get(name));
-      const pair = members.map(([branchId, name, born, died, place, occupation]) => {
+      const pair = members.map(([branchId, name, born, died, place, occupation, portrait]) => {
         const branch = branches.find(item => item.id === branchId);
         const id = name.toLowerCase().replaceAll(' ', '-');
-        const person = { id, name, born, died, place, occupation, branch, generation, parents: [], children };
+        const person = { id, name, born, died, place, occupation, portrait, branch, generation, parents: [], children };
         byName.set(name, person);
         return person;
       });
@@ -31,7 +31,7 @@ const archiveData = (() => {
     generations.push(row);
   }
 
-  // Person fields are branch, name, birth year, death year, birthplace and occupation.
+  // Person fields are branch, name, birth year, death year, birthplace, occupation and optional portrait path.
   addGeneration(
     [[], ['alder', 'Mira Alder', 2004, null, 'Bath', 'Illustrator'], ['alder', 'Kit Alder', 2007, null, 'Bristol', 'Student']],
   );

@@ -44,32 +44,40 @@
 
   const personRow = person => personLink(person, `${lifeYears(person)} · ${person.place} · Gen ${person.generation}`);
 
+  function archiveSelect(id, label, options) {
+    return `<select class="archive-select" id="${id}" aria-label="${label}">
+      <button type="button"><selectedcontent></selectedcontent>${icon('down')}</button>
+      ${options}
+    </select>`;
+  }
+
+  function option(value, label, marker, selected) {
+    return `<option value="${value}" ${selected ? 'selected' : ''}>${marker}<span class="option-label">${label}</span></option>`;
+  }
+
   function collectionControls() {
     if (state.route === 'places') {
-      return `<select class="range-select" id="place-picker" aria-label="Browse family places">
-        <option value="">All ${places.length} places</option>
-        ${regions.map(region => `<optgroup label="${region.name}">
-          ${region.towns.map(place => `<option value="${place.id}" ${state.place === place.id ? 'selected' : ''}>${place.name} (${place.links.length})</option>`).join('')}
-        </optgroup>`).join('')}
-      </select>`;
+      const towns = region => region.towns.map(place =>
+        option(place.id, `${place.name} (${place.links.length})`, icon('map'), state.place === place.id)).join('');
+      return archiveSelect('place-picker', 'Browse family places',
+        option('', `All ${places.length} places`, icon('map')) +
+        regions.map(region => `<optgroup label="${region.name}">${towns(region)}</optgroup>`).join(''));
     }
     if (state.route === 'tree') {
-      return `<select class="range-select" id="generation-range" aria-label="Generations to display">
-        ${ranges.map(([start, end], index) => `<option value="${index}" ${state.range === index ? 'selected' : ''}>
-          ${index ? `Generations ${start}–${end}` : `All ${end} generations`}
-        </option>`).join('')}
-      </select>`;
+      return archiveSelect('generation-range', 'Generations to display', ranges.map(([start, end], index) =>
+        option(index, index ? `Generations ${start}–${end}` : `All ${end} generations`, icon('pedigree'), state.range === index)
+      ).join(''));
     }
     const archive = state.route === 'archive';
     if (!archive && state.route !== 'timeline') return '';
     const choices = archive ? { gallery: 'Gallery', index: 'List' } : { stories: 'Stories', events: 'All events' };
     const mode = archive ? state.archiveLayout : state.timelineMode;
     const action = archive ? 'archive-layout' : 'timeline-mode';
-    return `<select class="branch-select" aria-label="Filter by family branch" id="branch-filter">
-        <button><selectedcontent></selectedcontent>${icon('down')}</button>
-        <option value=""><span class="branch-swatch" aria-hidden="true">${branches.map(dot).join('')}</span>All branches</option>
-        ${branches.map(branch => `<option value="${branch.id}" ${state.branch === branch.id ? 'selected' : ''}>${dot(branch)}${branch.name} branch</option>`).join('')}
-      </select>
+    const swatch = `<span class="branch-swatch" aria-hidden="true">${branches.map(dot).join('')}</span>`;
+    const options = branches.map(branch =>
+      option(branch.id, `${branch.name} branch`, dot(branch), state.branch === branch.id)).join('');
+    const filter = archiveSelect('branch-filter', 'Filter by family branch', option('', 'All branches', swatch) + options);
+    return `${filter}
       <div class="segmented view-switch" role="group" aria-label="${archive ? 'Artefact layout' : 'Timeline view'}">
         ${Object.entries(choices).map(([id, label]) => `<button data-action="${action}" data-id="${id}" aria-pressed="${mode === id}">${label}</button>`).join('')}
       </div>`;
@@ -318,8 +326,9 @@
       <p class="place-count">${place.links.length} people · ${events.length} events${place.records.length ? ` · ${place.records.length} ${place.records.length === 1 ? 'artefact' : 'artefacts'}` : ''}</p>
       ${place.records.length ? `<div class="place-artefacts" aria-label="Artefacts associated with ${place.name}">${place.records.map(record => `<button class="place-artefact" data-action="record" data-id="${record.id}" aria-label="View ${record.title}">${archiveImage(record)}</button>`).join('')}</div>` : ''}
       <h3>People &amp; events</h3>
-      <label class="place-person-filter">${icon('search')}<select id="place-person" aria-label="Filter people in ${place.name}"><option value="">All people in ${place.name}</option>
-        ${place.links.map(({ person }) => `<option value="${person.id}" ${state.placePerson === person.id ? 'selected' : ''}>${person.name}</option>`).join('')}</select>${icon('down')}</label>
+      ${archiveSelect('place-person', `Filter people in ${place.name}`,
+        option('', `All people in ${place.name}`, icon('search')) +
+        place.links.map(({ person }) => option(person.id, person.name, dot(person.branch), state.placePerson === person.id)).join(''))}
       <div id="place-events">${placeEvents(place)}</div>`;
     return drawerContents({
       titleId: 'place-title', title: place.name, metadata: place.region,

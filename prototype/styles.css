@@ -53,7 +53,7 @@ body:is([data-view='archive'], [data-view='timeline']) .app-header {
   padding: 20px 24px;
 }
 .wordmark, .people-search { grid-area: 1 / 1; justify-self: start; }
-.wordmark, .search-bar, .app-nav, .branch-key, .zoom-controls, .branch-select { border: 1px solid #e8e9de; background: #fdfdf7e8; box-shadow: 0 1px 3px #31372809; backdrop-filter: blur(12px); }
+.wordmark, .search-bar, .app-nav, .branch-key, .zoom-controls, .archive-select { border: 1px solid #e8e9de; background: #fdfdf7e8; box-shadow: 0 1px 3px #31372809; backdrop-filter: blur(12px); }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px 5px 6px; border-radius: 99px; font-family: var(--serif); font-size: 22px; line-height: 1; white-space: nowrap; pointer-events: auto; }
 .brand-mark { position: relative; display: inline-grid; place-items: center; width: 25px; height: 25px; flex: 0 0 auto; border-radius: 50%; background: #e9ede2; color: #536951; }
 .brand-mark i:first-child { position: absolute; width: 1px; height: 12px; top: 7px; border-radius: 1px; background: currentColor; }
@@ -126,8 +126,10 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 .collection-controls:empty { display: none; }
 .collection-controls .view-switch { min-width: 144px; }
 .collection-controls .view-switch button { flex: auto; }
-.branch-select {
-  width: 160px;
+#place-picker, #generation-range { width: 186px; }
+#place-person { width: 100%; }
+.archive-select {
+  width: 170px;
   height: 36px;
   align-items: center;
   justify-content: space-between;
@@ -139,12 +141,16 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
   color: var(--green);
   cursor: pointer;
 }
-.branch-select:hover, .branch-select:open { border-color: #bcc7b5; }
-.branch-select, .branch-select::picker(select) { appearance: base-select; }
-.branch-select::picker-icon { display: none; }
-.branch-select:open .icon-down { rotate: 180deg; }
-.branch-select::picker(select) {
-  margin-top: 6px;
+.archive-select:hover, .archive-select:open { border-color: #bcc7b5; }
+.archive-select, .archive-select::picker(select) { appearance: base-select; }
+.archive-select::picker-icon { display: none; }
+.archive-select .icon-down { transition: rotate 150ms ease; }
+.archive-select:open .icon-down { rotate: 180deg; }
+.archive-select::picker(select) {
+  max-height: min(440px, 60dvh);
+  max-width: calc(100vw - 24px);
+  overscroll-behavior: contain;
+  margin-block: 6px;
   padding: 5px;
   border: 1px solid var(--line-deep);
   border-radius: 15px;
@@ -152,17 +158,37 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
   color: #4e5547;
   box-shadow: 0 10px 30px #3c41331a, 0 2px 5px #3c41330a;
 }
-.branch-select selectedcontent, .branch-select option { display: flex; align-items: center; gap: 9px; }
+#place-person::picker(select) { max-height: min(440px, 44dvh); }
+.archive-select selectedcontent, .archive-select option { display: flex; align-items: center; gap: 9px; }
+.archive-select selectedcontent { min-width: 0; }
+.archive-select selectedcontent .option-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.archive-select optgroup {
+  padding-top: 9px;
+  color: var(--muted);
+  font: 700 11px var(--sans);
+  text-indent: 5px;
+}
+.archive-select optgroup + optgroup { border-top: 1px solid var(--line); margin-top: 4px; }
 .branch-swatch { display: grid; grid-template-columns: repeat(2, 5px); gap: 2px; }
 .branch-swatch .branch-dot { width: 5px; height: 5px; }
-.branch-select :is(selectedcontent, option) > .branch-dot { margin-inline: 2px; }
-.branch-select option { padding: 0 9px; min-height: 38px; border-radius: 10px; font-weight: 550; cursor: pointer; }
-.branch-select option:hover { background: #f1f3eb; }
-.branch-select option:focus-visible { outline: 2px solid #6b865e; outline-offset: -2px; }
-.branch-select option:checked { background: #ebeee3; color: var(--green); font-weight: 700; }
-.branch-select option::checkmark {
+.archive-select :is(selectedcontent, option) > .branch-dot { margin-inline: 2px; }
+.archive-select option {
+  min-height: 38px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  color: #4e5547;
+  font: 550 12px var(--sans);
+  text-indent: 0;
+  white-space: normal;
+  cursor: pointer;
+}
+.archive-select option:hover { background: #f1f3eb; }
+.archive-select option:focus-visible { outline: 2px solid #6b865e; outline-offset: -2px; }
+.archive-select option:checked { background: #ebeee3; color: var(--green); font-weight: 700; }
+.archive-select option::checkmark {
   content: '';
   order: 1;
+  flex: none;
   margin-left: auto;
   width: 6px;
   height: 10px;
@@ -243,23 +269,9 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
   white-space: nowrap;
   box-shadow: 0 2px 8px #26362f1c;
 }
-.range-select {
-  cursor: pointer;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid #e8e9de;
-  color: var(--green);
-  background-color: #fdfdf7;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 650;
-  box-shadow: 0 1px 3px #31372809;
-}
-#place-picker { max-width: 195px; }
-.range-select:hover { border-color: #bcc7b5; }
 @media (min-width: 861px) {
   /* Leave half the centred controls plus a gap beside the expanded search. */
-  .collection-controls:not(:empty) + .people-search { max-width: calc(50% - 166px); }
+  .collection-controls:not(:empty) + .people-search { max-width: calc(50% - 171px); }
 }
 @media (min-width: 701px) {
   .tree-scene .profile-left { left: 24px; right: auto; }
@@ -424,10 +436,6 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 .place-artefact { display: grid; width: 76px; height: 48px; place-items: center; border-radius: 5px; overflow: hidden; background: #eeede4; }
 .place-artefact img { width: auto; height: auto; max-width: 100%; max-height: 48px; }
 .place-card h3 { margin: 19px 0 7px; font: 400 27px/1 var(--serif); }
-.place-person-filter { display: flex; position: relative; align-items: center; border: 1px solid #e8e9de; border-radius: 6px; background: #f1f2e9; color: #626c60; }
-.place-person-filter .icon { position: absolute; left: 8px; pointer-events: none; }
-.place-person-filter .icon:last-child { left: auto; right: 8px; }
-.place-person-filter select { width: 100%; border: 0; appearance: none; background: transparent; border-radius: 6px; padding: 7px 24px 7px 28px; font-size: 11px; cursor: pointer; }
 
 .archive-view {
   min-height: 100dvh;
@@ -538,7 +546,7 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 .record-zoom-viewport.is-magnified .record-crop img { height: clamp(130px, 26dvh, 240px); }
 
 @media (pointer: coarse) {
-  .branch-select option { min-height: clamp(38px, 12dvh, 44px); }
+  .archive-select option { min-height: clamp(38px, 12dvh, 44px); }
   .record-control, .record-entry summary { min-height: 44px; }
   .record-control.icon-button { width: 44px; }
 }
@@ -599,6 +607,7 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
   .places-scene .place-card, body[data-view="places"] .record-drawer { top: 108px; max-height: calc(100dvh - 190px); }
 }
 @media (min-width: 701px) and (max-width: 860px) {
+  .tree-scene .detail-drawer, body[data-view="tree"] .record-drawer { top: 108px; max-height: calc(100dvh - 232px); }
   body:is([data-view='archive'], [data-view='timeline']) .record-drawer { top: 110px; max-height: calc(100dvh - 187px); }
 }
 
@@ -653,6 +662,7 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 @media (max-height: 510px) and (min-width: 500px) {
   .tree-scene .chart-stage { inset: 55px 10px 105px; }
   body:is([data-view="tree"], [data-view="places"]) .collection-controls { grid-row: 1; }
+  .collection-controls:has(#generation-range, #place-picker) + .people-search { max-width: calc(50% - 104px); }
   body:is([data-view="tree"], [data-view="places"]) .wordmark-secondary, .tree-layout-label, .tree-meta { display: none; }
   .places-scene .map-controls { flex-direction: column; bottom: 50%; translate: 0 50%; right: 10px; }
   .places-scene .control-divider { width: 17px; height: 1px; margin: 3px 0; }
@@ -703,6 +713,7 @@ body[data-view='tree'], body[data-view='places'] { overflow: hidden; }
 }
 
 @media (max-width: 360px) {
+  .collection-controls .view-switch { min-width: 114px; }
   .tree-layout-switch button { min-width: 31px; }
   .tree-controls .branch-key button { padding-inline: 6px; }
   .tree-layout-label { display: none; }

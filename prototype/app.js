@@ -479,9 +479,14 @@
   }
 
   function showRecord(id, frame, trigger) {
-    const collection = state.route === 'tree' ? byId.get(state.selectedPerson).records
-      : state.route === 'archive' ? visibleArtefacts() : records;
-    const plates = artefactPlates(collection);
+    if (state.route === 'tree') {
+      if (!visibleArtefacts().includes(recordById.get(id))) state.branch = '';
+      navigate('archive');
+      // Closing the reader should focus the full artefact in the current gallery or list.
+      trigger = workspace.querySelector(`.archive-view [data-action="record"][data-id="${id}"]:not([data-frame="detail"])`);
+      trigger?.scrollIntoView({ block: 'start' });
+    }
+    const plates = artefactPlates(state.route === 'archive' ? visibleArtefacts() : records);
     const index = plates.findIndex(plate => plate.record.id === id && plate.detail === (frame === 'detail'));
     if (index < 0) return;
     reader = { plates, index, trigger };

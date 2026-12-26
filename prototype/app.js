@@ -33,11 +33,31 @@
   const icon = name => `<span class="icon icon-${name}" aria-hidden="true"></span>`;
   const dot = branch => `<span class="branch-dot" style="--dot:${branch.accent}" aria-hidden="true"></span>`;
   const initials = person => {
-    return person.name.split(' ').map(part => part[0]).join('');
+    const names = person.name.trim().split(/\s+/);
+    return (names[0][0] + (names.length > 1 ? names.at(-1)[0] : '')).toUpperCase();
   };
+
+  function personBadge(person) {
+    const photo = person.portrait ? `<img class="person-photo" src="${encodeURI(person.portrait)}" alt="" hidden>` : '';
+    return `<span class="person-monogram" style="--monogram:${person.branch.colour}" aria-hidden="true">${initials(person)}${photo}</span>`;
+  }
+
+  function profilePortrait(person) {
+    return `<span class="profile-portrait">
+      ${personBadge(person)}
+      ${person.portrait ? `<button class="portrait-open" data-action="profile-portrait" aria-haspopup="dialog"
+        aria-label="View full portrait of ${person.name}">${icon('expand')}</button>` : ''}
+    </span>`;
+  }
+
+  // Keep the initials in place until a photo actually loads, including for broken paths.
+  document.addEventListener('load', event => {
+    if (event.target.classList?.contains('person-photo')) event.target.hidden = false;
+  }, true);
+
   const lifeYears = person => person.died ? `${person.born}–${person.died}` : `Born ${person.born}`;
   const personLink = (person, detail) => `<button class="person-row" data-action="person" data-id="${person.id}">
-      <span class="person-monogram" style="--monogram:${person.branch.colour}">${initials(person)}</span>
+      ${personBadge(person)}
       <span><strong>${person.name}</strong><small>${detail}</small></span>
       ${icon('chevron')}
     </button>`;
@@ -87,11 +107,12 @@
     return `<img src="${record.image}" alt="${descriptive ? record.imageAlt : ''}" draggable="false">`;
   }
 
-  function drawerContents({ titleId, title, metadata, closeAction, closeLabel, body, tabs }) {
+  function drawerContents({ titleId, title, metadata, closeAction, closeLabel, body, tabs, portrait = '' }) {
     const panel = tabs
       ? `role="tabpanel" id="profile-panel" aria-labelledby="profile-tab-${state.profileTab}"`
       : `role="region" aria-labelledby="${titleId}"`;
     return `<header class="detail-drawer-header">
+      ${portrait}
       <div><h2 id="${titleId}" tabindex="-1">${title}</h2><p class="detail-drawer-meta">${metadata}</p></div>
       <button class="icon-button detail-drawer-close" data-action="${closeAction}" aria-label="${closeLabel}">${icon('close')}</button>
     </header>
@@ -197,8 +218,9 @@
     const { branch } = person;
     const views = { overview: profileOverview, family: profileFamily, sources: profileSources };
     return drawerContents({
-      titleId: 'profile-title', title: person.name,
-      metadata: `${dot(branch)} ${branch.name} branch · Gen ${person.generation} · ${lifeYears(person)}`,
+      titleId: 'profile-title', title: person.name, portrait: profilePortrait(person),
+      metadata: `<span class="profile-branch">${dot(branch)} ${branch.name} branch · Gen ${person.generation}</span>
+        <span class="profile-years">${lifeYears(person)}</span>`,
       closeAction: 'close-person', closeLabel: 'Close profile',
       tabs: { overview: 'Overview', family: 'Family', sources: 'Sources' },
       body: `<div class="profile-content">${views[state.profileTab](person)}</div>`,
@@ -574,16 +596,26 @@
     focusTarget.focus();
   }
 
-  function showRecordZoom(_id, _frame, trigger) {
-    const plate = reader.plates[reader.index];
+  function showImageZoom(trigger, title, image, label) {
     recordZoomDialog.innerHTML = `<div class="record-zoom-header">
-      <h2 id="record-zoom-title">${plate.record.title}${plate.detail ? ' · Detail' : ''}</h2>
+      <h2 id="record-zoom-title">${title}</h2>
       <button class="record-control" data-action="record-magnify" aria-pressed="false">${icon('search')} <span>Magnify</span></button>
       <button class="icon-button record-control" data-action="close-record-zoom" aria-label="Close zoomed image" autofocus>${icon('close')}</button>
     </div>
-    <div class="record-zoom-viewport" tabindex="0" aria-label="Artefact image">${recordImage(plate)}</div>`;
+    <div class="record-zoom-viewport" tabindex="0" aria-label="${label}">${image}</div>`;
     trigger.focus({ preventScroll: true });
     recordZoomDialog.showModal();
+  }
+
+  function showRecordZoom(_id, _frame, trigger) {
+    const plate = reader.plates[reader.index];
+    showImageZoom(trigger, plate.record.title + (plate.detail ? ' · Detail' : ''), recordImage(plate), 'Artefact image');
+  }
+
+  function showPortrait(_id, _frame, trigger) {
+    const person = byId.get(state.selectedPerson);
+    const image = `<span class="record-image portrait-image"><img src="${encodeURI(person.portrait)}" alt="Portrait of ${person.name}"></span>`;
+    showImageZoom(trigger, person.name, image, 'Full portrait');
   }
 
   function toggleRecordZoom() {
@@ -684,6 +716,7 @@
       workspace.querySelector('[data-action="layout"][aria-pressed="true"]').focus({ preventScroll: true });
     },
     person: selectPerson,
+    'profile-portrait': showPortrait,
     'close-person': () => {
       const id = state.selectedPerson;
       state.selectedPerson = null;

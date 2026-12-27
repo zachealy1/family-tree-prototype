@@ -12,6 +12,10 @@ python3 -m http.server 8791 --bind 127.0.0.1 --directory prototype
 
 The archive runs entirely in the browser. It needs no build step or external services.
 
+## Research your own family
+
+The [family history research prompt](RESEARCH_PROMPT.md) covers how to verify relationships, cite records and link documents to profiles. Use it in a separate private copy with your own starting records. Keep personal details and source documents out of this public repository.
+
 ## Explore the tree
 
 - Switch between **Semicircle** and **Tree view**. The youngest generation is at the centre of the fan and the bottom of the tree.

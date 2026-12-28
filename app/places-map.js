@@ -99,24 +99,29 @@ class PlacesMap {
   }
 
   get baseScale() {
-    // Leave space for both the controls and the southernmost labels.
-    return Math.max(.8, Math.min(this.width / 316, (this.height - 148) / 117));
+    return Math.min(this.width / 355, this.height / 182);
+  }
+
+  get minZoom() {
+    const { baseScale, width, height } = this;
+    const { west, east, north, south } = PlacesMap.worldBounds;
+    const coverScale = Math.max(width / (east - west), height / (south - north));
+    return baseScale ? Math.max(1, coverScale / baseScale) : 1;
   }
 
   getFrame(camera = this.camera) {
     const { width, height, ratio } = this;
     const { west, east, north, south } = PlacesMap.worldBounds;
     const [cameraX, cameraY] = PlacesMap.project(camera.coordinates);
-    const { zoom } = camera;
+    const zoom = Math.max(this.minZoom, camera.zoom);
     const scale = this.baseScale * zoom;
     const bounds = this.drawerBounds;
     const centreX = (bounds?.right ?? width) / 2;
     // The place name sits below the pin's anchor.
     const centreY = bounds && bounds.bottom < height ? (bounds.top + bounds.bottom) / 2 - 10 : height / 2;
-    // The full map can be shorter than a phone or narrower than a landscape
-    // window. Allow ocean margins until the user zooms into a region.
-    const x = centreX - Math.max(west, Math.min(east, cameraX)) * scale;
-    const y = centreY - Math.max(north, Math.min(south, cameraY)) * scale;
+    // Clamp the rendered viewport, including the centre shift from the place drawer.
+    const x = Math.max(width - east * scale, Math.min(-west * scale, centreX - cameraX * scale));
+    const y = Math.max(height - south * scale, Math.min(-north * scale, centreY - cameraY * scale));
     return { width, height, ratio, scale, zoom, centreX, centreY, x, y };
   }
 
@@ -131,8 +136,7 @@ class PlacesMap {
     PlacesMap.paint(ctx, frame, camera.zoom);
     const grouped = camera.zoom < 7;
     for (const region of this.regions) {
-      const offset = this.width < 470 && region.id === 'britain-ireland' ? [4, -6] : [0, 0];
-      this.positionMarker(`group-${region.id}`, region.coordinates, offset, grouped, frame);
+      this.positionMarker(`group-${region.id}`, region.coordinates, [0, 0], grouped, frame);
     }
     for (const place of this.places) {
       const offset = this.selected === place.id ? [0, 0] : place.offset;
@@ -163,7 +167,7 @@ class PlacesMap {
   }
 
   limitZoom(zoom) {
-    return Math.max(1, Math.min(24, zoom));
+    return Math.max(this.minZoom, Math.min(24, zoom));
   }
 
   markerOffset([x, y], zoom) {
@@ -191,7 +195,8 @@ class PlacesMap {
     const [dx, dy] = this.markerOffset(offset, zoom);
     const scale = this.baseScale * zoom;
     this.camera.coordinates = PlacesMap.unproject((centreX - x + dx) / scale, (centreY - y + dy) / scale);
-    this.camera.zoom = zoom;
+    // Keep the zoom floor responsive if the viewport changes size later.
+    this.camera.zoom = zoom === this.minZoom ? 1 : zoom;
     this.draw();
   }
 
@@ -200,7 +205,7 @@ class PlacesMap {
     const zoom = this.limitZoom(frame.zoom * factor);
     if (zoom === frame.zoom) return;
     const coordinates = PlacesMap.unproject(...this.projectedCentre(frame));
-    this.moveTo({ coordinates, zoom }, { duration: 320 });
+    this.moveTo({ coordinates, zoom: zoom === this.minZoom ? 1 : zoom }, { duration: 320 });
   }
 
   moveTo(destination, { duration = 620, previousFrame, onFinish } = {}) {

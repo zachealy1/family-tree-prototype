@@ -1,11 +1,12 @@
 // A camera is the screen position of the view's origin (in CSS pixels) and its zoom.
 // Each view converts that position to its own coordinates and enforces its pan limits.
 class ViewGestures {
-  constructor(root, readCamera, applyCamera, limitZoom) {
+  constructor(root, readCamera, applyCamera, limitZoom, verticalZoom = zoom => zoom) {
     this.root = root;
     this.readCamera = readCamera;
     this.applyCamera = applyCamera;
     this.limitZoom = limitZoom;
+    this.verticalZoom = verticalZoom;
     this.pointers = new Map();
     this.listeners = new AbortController();
     const listen = (type, handler, options) => root.addEventListener(type, handler, {
@@ -132,7 +133,7 @@ class ViewGestures {
     this.pending = {
       ...camera,
       x: to.x + (camera.x - from.x) * scale,
-      y: to.y + (camera.y - from.y) * scale,
+      y: to.y + (camera.y - from.y) * this.verticalZoom(zoom) / this.verticalZoom(camera.zoom),
       zoom,
     };
     this.schedule();
@@ -153,4 +154,16 @@ class ViewGestures {
     this.listeners.abort();
     cancelAnimationFrame(this.frame);
   }
+}
+
+// Tab navigation needs to bring clipped buttons into view without scrolling the page.
+function keepChartButtonVisible(chart, button) {
+  if (!button) return;
+  const bounds = chart.root.getBoundingClientRect();
+  const card = button.getBoundingClientRect();
+  const dx = Math.max(0, bounds.left + 4 - card.left) + Math.min(0, bounds.right - 4 - card.right);
+  const dy = Math.max(0, bounds.top + 4 - card.top) + Math.min(0, bounds.bottom - 4 - card.bottom);
+  if (!dx && !dy) return;
+  const { x, y } = chart.origin();
+  chart.setCamera({ x: x + dx, y: y + dy, zoom: chart.view.zoom });
 }

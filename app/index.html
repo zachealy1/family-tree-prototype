@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f7f2">
+    <title>Alder Family Archive</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="assets/britain-ireland-map.js"></script>
+    <script defer src="assets/world-map.js"></script>
+    <script defer src="view-gestures.js"></script>
+    <script defer src="places-map.js"></script>
+    <script defer src="soft-family-fan.js"></script>
+    <script defer src="family-fan.js"></script>
+    <script defer src="family-tree.js"></script>
+    <script defer src="app.js"></script>
+    <script type="module" src="main.mjs"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <button class="wordmark" data-action="home" aria-label="Alder Family Archive home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Alder<span class="wordmark-secondary"> Family Archive</span></span>
+        </button>
+        <div class="collection-controls" id="collection-controls"></div>
+        <div class="people-search" role="search">
+          <div class="search-bar">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <button class="search-trigger" data-action="search" aria-label="Search people" aria-expanded="false" aria-controls="person-search search-results">
+              <span>Search</span><kbd id="search-key">⌘ K</kbd>
+            </button>
+            <div class="search-field">
+              <input id="person-search" type="search" autocomplete="off" aria-label="Find a person" aria-controls="search-results">
+              <button class="icon-button" data-action="close-search" aria-label="Close search"><span class="icon icon-close" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="search-results" id="search-results">
+            <p id="search-status" role="status"></p>
+            <div id="search-matches"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <p class="archive-status" role="status">Loading the family archive…</p>
+    </main>
+
+    <nav class="app-nav" aria-label="Archive views" id="app-nav"></nav>
+
+    <aside id="record-drawer" class="detail-drawer record-drawer" aria-labelledby="record-title" hidden></aside>
+    <dialog id="record-zoom-dialog" class="dialog record-zoom-dialog" aria-labelledby="record-zoom-title"></dialog>
+  </body>
+</html>

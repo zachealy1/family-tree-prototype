@@ -1,0 +1,368 @@
+{
+  "regions": [
+    {
+      "id": "britain-ireland",
+      "name": "Britain and Ireland",
+      "coordinates": [
+        -4,
+        52.5
+      ],
+      "zoom": 11
+    },
+    {
+      "id": "north-america",
+      "name": "North America",
+      "coordinates": [
+        -75,
+        43.3
+      ],
+      "zoom": 9
+    },
+    {
+      "id": "south-america",
+      "name": "South America",
+      "coordinates": [
+        -57.4,
+        -34.7
+      ],
+      "zoom": 12
+    },
+    {
+      "id": "south-africa",
+      "name": "South Africa",
+      "coordinates": [
+        24.8,
+        -30.7
+      ],
+      "zoom": 8
+    },
+    {
+      "id": "india",
+      "name": "India",
+      "coordinates": [
+        76.4,
+        15.1
+      ],
+      "zoom": 8
+    },
+    {
+      "id": "australia",
+      "name": "Australia",
+      "coordinates": [
+        145,
+        -35.8
+      ],
+      "zoom": 8
+    }
+  ],
+  "places": [
+    {
+      "id": "bath",
+      "name": "Bath",
+      "region": "England",
+      "coordinates": [
+        -2.36,
+        51.38
+      ],
+      "offset": [
+        19,
+        7
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "bristol",
+      "name": "Bristol",
+      "region": "England",
+      "coordinates": [
+        -2.59,
+        51.45
+      ],
+      "offset": [
+        7,
+        -1
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "cardiff",
+      "name": "Cardiff",
+      "region": "Wales",
+      "coordinates": [
+        -3.18,
+        51.48
+      ],
+      "offset": [
+        -12,
+        11
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "dublin",
+      "name": "Dublin",
+      "region": "Ireland",
+      "coordinates": [
+        -6.26,
+        53.35
+      ],
+      "offset": [
+        -11,
+        -12
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "liverpool",
+      "name": "Liverpool",
+      "region": "England",
+      "coordinates": [
+        -2.99,
+        53.41
+      ],
+      "offset": [
+        7,
+        -10
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "swansea",
+      "name": "Swansea",
+      "region": "Wales",
+      "coordinates": [
+        -3.94,
+        51.62
+      ],
+      "offset": [
+        -13,
+        -2
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "wells",
+      "name": "Wells",
+      "region": "England",
+      "coordinates": [
+        -2.65,
+        51.21
+      ],
+      "offset": [
+        4,
+        14
+      ],
+      "group": "britain-ireland"
+    },
+    {
+      "id": "boston",
+      "name": "Boston",
+      "region": "Massachusetts, USA",
+      "coordinates": [
+        -71.06,
+        42.36
+      ],
+      "offset": [
+        7,
+        1
+      ],
+      "group": "north-america"
+    },
+    {
+      "id": "montreal",
+      "name": "Montréal",
+      "region": "Québec, Canada",
+      "coordinates": [
+        -73.57,
+        45.5
+      ],
+      "offset": [
+        3,
+        -5
+      ],
+      "group": "north-america"
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "region": "New York, USA",
+      "coordinates": [
+        -74.01,
+        40.71
+      ],
+      "offset": [
+        -4,
+        8
+      ],
+      "group": "north-america"
+    },
+    {
+      "id": "toronto",
+      "name": "Toronto",
+      "region": "Ontario, Canada",
+      "coordinates": [
+        -79.38,
+        43.65
+      ],
+      "offset": [
+        -6,
+        -2
+      ],
+      "group": "north-america"
+    },
+    {
+      "id": "buenos-aires",
+      "name": "Buenos Aires",
+      "region": "Argentina",
+      "coordinates": [
+        -58.38,
+        -34.6
+      ],
+      "offset": [
+        -10,
+        -3
+      ],
+      "group": "south-america"
+    },
+    {
+      "id": "montevideo",
+      "name": "Montevideo",
+      "region": "Uruguay",
+      "coordinates": [
+        -56.16,
+        -34.9
+      ],
+      "offset": [
+        10,
+        3
+      ],
+      "group": "south-america"
+    },
+    {
+      "id": "cape-town",
+      "name": "Cape Town",
+      "region": "Western Cape",
+      "coordinates": [
+        18.42,
+        -33.92
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "group": "south-africa"
+    },
+    {
+      "id": "durban",
+      "name": "Durban",
+      "region": "KwaZulu-Natal",
+      "coordinates": [
+        31.02,
+        -29.86
+      ],
+      "offset": [
+        4,
+        3
+      ],
+      "group": "south-africa"
+    },
+    {
+      "id": "johannesburg",
+      "name": "Johannesburg",
+      "region": "Gauteng",
+      "coordinates": [
+        28.05,
+        -26.2
+      ],
+      "offset": [
+        -3,
+        -3
+      ],
+      "group": "south-africa"
+    },
+    {
+      "id": "chennai",
+      "name": "Chennai",
+      "region": "Tamil Nadu, India",
+      "coordinates": [
+        80.27,
+        13.08
+      ],
+      "offset": [
+        4,
+        0
+      ],
+      "group": "india"
+    },
+    {
+      "id": "kochi",
+      "name": "Kochi",
+      "region": "Kerala, India",
+      "coordinates": [
+        76.27,
+        9.93
+      ],
+      "offset": [
+        -2,
+        4
+      ],
+      "group": "india"
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "region": "Maharashtra, India",
+      "coordinates": [
+        72.88,
+        19.08
+      ],
+      "offset": [
+        -3,
+        -3
+      ],
+      "group": "india"
+    },
+    {
+      "id": "adelaide",
+      "name": "Adelaide",
+      "region": "South Australia",
+      "coordinates": [
+        138.6,
+        -34.93
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "group": "australia"
+    },
+    {
+      "id": "melbourne",
+      "name": "Melbourne",
+      "region": "Victoria, Australia",
+      "coordinates": [
+        144.96,
+        -37.81
+      ],
+      "offset": [
+        0,
+        3
+      ],
+      "group": "australia"
+    },
+    {
+      "id": "sydney",
+      "name": "Sydney",
+      "region": "New South Wales, Australia",
+      "coordinates": [
+        151.21,
+        -33.87
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "group": "australia"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+[
+  {
+    "id": "portrait",
+    "title": "The cottage doorstep",
+    "type": "Photograph",
+    "date": "c. 1912",
+    "person": "arthur-alder",
+    "image": "assets/doorstep-portrait.png",
+    "imageAlt": "Sepia photograph of six people outside a stone cottage",
+    "description": "A print from Arthur Alder’s collection. Someone pencilled “the house in Bath” on the back, but left the six figures unnamed.",
+    "place": "Bath",
+    "personIds": [
+      "arthur-alder"
+    ],
+    "placeId": "bath",
+    "attribution": "AI-generated illustration for the fictional Alder family archive."
+  },
+  {
+    "id": "workshop",
+    "title": "The dockyard roll",
+    "type": "Employment record",
+    "date": "1917",
+    "person": "alfred-mercer",
+    "image": "assets/dockyard-roll.jpg",
+    "imageAlt": "A dockyard ledger with ruled columns and handwritten entries",
+    "crop": "50% 51%",
+    "description": "The yard listed Alfred Mercer among the shipwrights working in Swansea in 1917.",
+    "excerpt": [
+      "ALFRED MERCER",
+      "Shipwright",
+      "Swansea yard",
+      "1917"
+    ],
+    "place": "Swansea",
+    "personIds": [
+      "alfred-mercer"
+    ],
+    "placeId": "swansea",
+    "attribution": "AI-generated illustration for the fictional Alder family archive."
+  },
+  {
+    "id": "household",
+    "title": "A household in Dublin",
+    "type": "Household return",
+    "date": "1926",
+    "person": "patrick-keane",
+    "image": "assets/household-return.jpg",
+    "imageAlt": "A household return with a printed heading and handwritten entries",
+    "crop": "50% 41%",
+    "description": "A return for the Dublin home of Patrick Keane and Alice Byrne, two years before the birth of their daughter Mary.",
+    "excerpt": [
+      "PATRICK KEANE",
+      "Typesetter",
+      "Keane and Byrne household",
+      "Dublin, 1926"
+    ],
+    "place": "Dublin",
+    "personIds": [
+      "patrick-keane",
+      "alice-byrne"
+    ],
+    "placeId": "dublin",
+    "attribution": "AI-generated illustration for the fictional Alder family archive."
+  },
+  {
+    "id": "cabinet",
+    "title": "The cabinetmaker’s ledger",
+    "type": "Trade directory",
+    "date": "1932",
+    "person": "sidney-rowe",
+    "image": "assets/cabinetmakers-ledger.jpg",
+    "imageAlt": "A trade ledger with faded handwriting on lined paper",
+    "crop": "50% 46%",
+    "description": "An account from Sidney Rowe’s workshop in Bath for two oak drawers and a set of brass handles.",
+    "excerpt": [
+      "SIDNEY ROWE",
+      "Cabinetmaker",
+      "Bath workshop",
+      "1932"
+    ],
+    "place": "Bath",
+    "personIds": [
+      "sidney-rowe"
+    ],
+    "placeId": "bath",
+    "attribution": "AI-generated illustration for the fictional Alder family archive."
+  }
+]

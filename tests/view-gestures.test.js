@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 
-const source = readFileSync(require.resolve('../prototype/view-gestures.js'), 'utf8');
+const source = readFileSync(require.resolve('../app/view-gestures.js'), 'utf8');
 
 function stage() {
   const frames = new Set();

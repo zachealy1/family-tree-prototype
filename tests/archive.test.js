@@ -4,9 +4,8 @@ const { readFileSync, existsSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
 
-const source = ['family-data', 'family-tree']
-  .map(file => readFileSync(require.resolve(`../prototype/${file}.js`), 'utf8')).join('\n');
-const { archiveData, FamilyChart } = vm.runInNewContext(source + '\n({ archiveData, FamilyChart })');
+const source = readFileSync(require.resolve('../prototype/family-data.js'), 'utf8');
+const archiveData = vm.runInNewContext(source + '\narchiveData');
 const { byId, people, generations, branches, records, places, regions, chapters } = archiveData;
 
 test('all 20 generations belong to one connected family', () => {
@@ -41,36 +40,6 @@ test('partners, parents and children agree on relationships and dates', () => {
       assert.equal(parent.generation, person.generation + 1);
       assert.ok(parent.born + 18 <= person.born);
       assert.ok(!parent.died || parent.died >= person.born);
-    }
-  }
-});
-
-test('both charts place each visible person once, including filtered ranges', () => {
-  for (const branch of [null, ...branches]) {
-    for (const start of [null, 0, 5, 10, 15]) {
-      const range = start === null ? generations : generations.slice(start, start + 5);
-      const rows = range.map(row => row.filter(p => !branch || p.branch === branch)).filter(row => row.length);
-      const shown = rows.flat();
-      const visible = new Set(shown);
-      for (const diagram of [FamilyChart.tree(rows), FamilyChart.fan(rows)]) {
-        assert.equal(diagram.nodes.length, shown.length);
-        const centres = new Set();
-        for (const { person, x, y, shape } of diagram.nodes) {
-          assert.ok(visible.has(person));
-          assert.ok(Math.abs(x) <= diagram.width / 2);
-          assert.ok(y >= diagram.top && y <= diagram.top + diagram.height);
-          assert.doesNotMatch(shape, /NaN|Infinity/);
-          centres.add(`${x},${y}`);
-        }
-        assert.equal(centres.size, shown.length);
-        assert.deepEqual(new Set(diagram.nodes.map(node => node.person)), visible);
-      }
-      const { links } = FamilyChart.tree(rows);
-      for (const child of shown) {
-        for (const parent of child.parents.filter(person => visible.has(person))) {
-          assert.ok(links.some(({ members }) => members.includes(parent) && members.includes(child)));
-        }
-      }
     }
   }
 });

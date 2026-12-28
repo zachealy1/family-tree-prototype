@@ -1,47 +1,73 @@
 # Alder Family Archive
 
-Explore a fictional family across 20 generations. The tree opens with 386 people in four branches, with recorded births from 1429 to 2007. Some ancestral lines end earlier than others. All people, relationships, events and stories are invented. Map pins use approximate centres of real towns and cities.
+Explore 386 fictional people across 20 generations and four branches, with recorded births from 1429 to 2007. All people, relationships, events, stories and documents are invented. Map pins use approximate centres of real towns and cities.
 
-## Open the prototype
+## Open the archive
 
-Open [prototype/index.html](prototype/index.html) in a browser, or run this command from the repository root and visit [the local archive](http://127.0.0.1:8791/).
+From the repository root, run the following command with Python 3.
 
 ```sh
-python3 -m http.server 8791 --bind 127.0.0.1 --directory prototype
+python3 serve.py
 ```
 
-The archive runs entirely in the browser. It needs no build step or external services.
+Visit [the local archive](http://127.0.0.1:8791/). Press Ctrl+C to stop the server, or choose another port with `python3 serve.py --port 8793`. The server listens on the loopback address, serves only [app/](app/) and disables directory listings. All fonts, maps, scripts, images and data are local. No build step or package installation is needed.
 
-## Research your own family
-
-The [family history research prompt](RESEARCH_PROMPT.md) covers how to verify relationships, cite records and link documents to profiles. Use it in a separate private copy with your own starting records. Keep personal details and source documents out of this public repository.
+For a preview without a server, open [prototype/index.html](prototype/index.html) directly from the complete checkout. It reads the [original fictional data](prototype/family-data.js) and shares the app’s charts, controls and validation. The local server reads the four JSON files described below. Neither view saves changes in the browser.
 
 ## Explore the tree
 
-- Switch between **Semicircle** and **Tree view**. The youngest generation is at the centre of the fan and the bottom of the tree.
-- Choose **All 20 generations** to see the available five-generation ranges. Select a branch to narrow the view. Select the same branch again to clear it.
-- Zoom in to reveal names and dates. Use the zoom controls, pinch or hold Ctrl while scrolling. Drag to pan and use **Fit** to frame the current selection.
-- Open **Search** or press ⌘K or Ctrl+K. Try `Gen 20`, `Roland Mercer`, `Bath` or `1429`. Select a profile to open the same drawer in either layout.
-- **Overview** summarises each life and links births, moves, deaths and documented workplaces to the person’s entries in **Places**. Year-only dates give a range for age at death.
-- **Family** shows the relationship to Mira Alder. Select a relative to open their profile or use the branch button to filter the tree.
-- **Sources** shows linked artefacts and stories. Selecting an artefact opens it in **Artefacts**. Close the details to continue browsing the gallery or list. Select **Tree** to return to the profile. Try Alfred Mercer for the dockyard roll, or Patrick Keane and Alice Byrne for their shared household return. Choose **View all** to browse the whole gallery.
-- In **Places**, use the map or **All 22 places** to explore six regions. A marker counts distinct people, so someone who moved can appear in more than one region. Try Toronto to see the Linden family arrive in 1927 and Ruth’s birth a year later.
-- **Artefacts**, **Timeline** and **Summary** use the same profiles. In Timeline, **All events** adds 386 births, 64 moves and 378 deaths to the four illustrated stories.
+- **Semicircle** opens with all 20 generations. Zoom to reveal names and dates, or hover, focus or tap a segment. **Tree view** uses the same branch colours and positions partners together. Crowded cards become initials or markers. Use **Fit** to bring the whole selection back into view.
+- The **All 20 generations** menu offers four five-generation ranges, a **Family overview** of the youngest four generations and 32 household views. Choose a couple to see their family and the line connecting them to Mira Alder. Selecting a branch dims the others while keeping the layout in place. Select it again to clear the highlight.
+- Drag to pan. Pinch, use the zoom controls or hold Ctrl while scrolling to zoom. A mouse wheel zooms the fan and pans the tree and map. Each chart remembers its own position while you switch layouts and open profiles.
+- Open **Search** or press ⌘K or Ctrl+K. Try `Gen 20`, `Roland Mercer`, `Shipwright`, `Bath`, `Montreal` or `1429`. Search covers every generation, accepts accents or plain letters and ranks exact names first. Use the arrow keys and Enter to open a match. Selecting someone outside a household or range restores the full chart.
+- **Overview** links a person’s life events and workplaces to **Places**. **Family** shows the relationship to Mira and links to relatives. **Sources** distinguishes people named in a document from people mentioned in its story. Try Patrick Keane, Alice Byrne and Mary Keane. Press Escape to close the current overlay.
+- **Artefacts** includes four illustrations and three detail crops. Open a detail crop and choose **Full page** to see the original image. Choose **Magnify** and adjust the image size. The linked people and transcripts expand separately.
+- **Places** groups 22 locations into six regions. Each marker counts distinct people. Choose Toronto to follow the Linden household’s arrival in 1927 and Ruth’s birth in 1928.
+- **Timeline** retains four illustrated stories. **All events** also shows 386 births, 64 moves and 378 deaths. **Summary** keeps the four original chapters, with an expandable set of linked biographies and a map in each chapter.
 
-The [family data](prototype/family-data.js) contains the complete fictional dataset. Every generation after the first lists parent pairs and the children they connect to in the preceding generation.
+## Research your own family
 
-## Profile portraits
+The [family history research prompt](RESEARCH_PROMPT.md) covers verifying relationships, citing records and linking documents to profiles. Use it in a separate private copy with your own starting records. Keep personal details, source documents and research notes out of this public repository. Every file under `app/` can be read by a visitor to the local site.
 
-In either tree layout, select the circular portrait above the name to open the full photograph. Press **Escape** to return to the profile. Anyone without a working photo shows first and last initials on a background in their branch colour.
+## Edit a standalone copy
 
-To add a portrait, put the file in `prototype/assets/portraits/` and append its path after the occupation in `prototype/family-data.js`, for example `['alder', 'Edith Snow', 1901, 1983, 'Wells', 'Seamstress', 'assets/portraits/edith-snow.jpg']`. The people in the existing group photograph are unidentified, so it remains an artefact only.
+The [archive loader](app/archive.mjs) and [shared data model](app/model.js) load and validate these UTF-8 files. Use stable lowercase IDs with digits and hyphens. Reload the page after editing.
 
-## Tests
+| File | Contents |
+| --- | --- |
+| [people.json](app/data/people.json) | Branches, profiles, parent IDs, partner pairs, locations, biographies and sources. |
+| [places.json](app/data/places.json) | Regions, towns, longitude and latitude, optional marker offsets and approximate locations. |
+| [artefacts.json](app/data/artefacts.json) | Document images, subjects, transcripts, source details and optional full register pages. |
+| [layout.json](app/data/layout.json) | Reference person, chart positions, household paths, overview depth, chapters and map locations. |
 
-Run `node --test` with a recent Node.js installation to check family connections, dates, both layouts, filters, linked records and gestures.
+- **People.** Give each person an `id`, `name`, `branchId`, `biography` and one position in `fanRings`. Use `parents` for known IDs and `unnamedParents` for entries with a unique ID and a label. Add each pair to `partnerLinks` once. Multiple partners are supported. Optional `chartName`, `birthName` and `aliases` are searchable.
+- **Dates and places.** Set numeric years in `born` and `died`. Use `birthday` and `deathDay` for a month or a day and month. Omit unknown fields. Locations use `type` and a `place` ID. Birth and Death read years from the profile. Residence and Work accept their own years. Add a `label` or `note` to preserve more detail, and set `approximate` on a place when needed.
+- **Research.** Profiles support `employer`, `causeOfDeath`, `awards`, `confirmation`, `researchNote`, `question` and `citations`. Each citation has a title, detail and optional URL. Findings sharing a URL appear together. Dated awards appear in Timeline. A profile’s optional `story` can attach a title and document ID to a Birth, Death or Award event. Specify a year to choose between multiple awards. The document must name the person.
+- **Images.** Put a confirmed portrait in `app/assets/portraits/` and use a relative path such as `assets/portraits/edith-snow.jpg` in `portrait`. Missing images fall back to initials. The sample group photo identifies nobody and remains an artefact. Keep each document’s subjects in `personIds`. Optional fields include `repository`, `reference`, `page`, `sourceUrl`, `accessed` and `attribution`. For a separate full scan, pair `registerImage` under `assets/artefacts/` with a `registerPosition` note.
+- **Layout.** Each ring lists positions as `[id, wideColumn, narrowColumn]`, with columns from 0 to 1000. The narrow column defaults to the wide one. Give each ring one more boundary than people, increasing from −104° to 104°. Keep partners adjacent. A household view follows a path of parent–child links, including partners and the final person’s children.
+
+## Verify the template
+
+Run the following checks with Node.js 22 or newer.
+
+```sh
+node --test
+node checks/verify-transfer.mjs
+node checks/sync-archive.mjs
+```
+
+The template tests expect the fictional archive. The transfer check compares profiles, relationships, stories, events, artefacts and assets against the preview. The sync command previews changes. When deliberately rebuilding the public example from the preview, use `node checks/sync-archive.mjs --write` and rerun the tests. This regenerates all four JSON files and referenced assets. Keep independent edits to a standalone copy separate from that regeneration.
+
+For the optional desktop, mobile and direct-file walkthrough, install Playwright Core outside the repository. The check launches Chrome and starts its own temporary local server.
+
+```sh
+tools_dir="$(mktemp -d)"
+npm install --prefix "$tools_dir" --no-audit --no-fund playwright-core
+NODE_PATH="$tools_dir/node_modules" node checks/browser.cjs
+```
 
 ## Illustration and map credits
 
-The portrait and three document images are AI-generated illustrations. Their captions and transcribed entries are fictional.
+The group photograph and three document images are AI-generated illustrations. Their captions and transcribed entries are fictional.
 
-Map boundaries come from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas). DM Sans and Instrument Serif are bundled with their [font licences](prototype/assets/fonts/).
+Map boundaries come from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas). DM Sans and Instrument Serif are bundled with their [font licences](app/assets/fonts/).
